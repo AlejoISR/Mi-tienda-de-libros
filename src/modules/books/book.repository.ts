@@ -3,81 +3,66 @@
 📍 PASO 6 DE 6: book.repository.ts (El Almacenero / Acceso a Datos)
 --------------------------------------------------------------------------------
 📝 Tu nota: Este archivo es el único que sabe dónde y cómo se guardan los datos.
-            Se encarga de interactuar con el almacenamiento (actualmente db.json,
-            más adelante PostgreSQL con SELECT, INSERT, UPDATE, DELETE).
+            Se encarga de interactuar con PostgreSQL mediante consultas SQL
+            parametrizadas (SELECT, INSERT, UPDATE, DELETE).
 
 ⬅️ VIENE DE:  Paso 5 -> `src/modules/books/book.service.ts`
-⚙️ QUÉ HACE:  Abre `db.json` (o consulta la base de datos), busca, crea, modifica
-              o borra el libro, y devuelve el resultado de vuelta hacia arriba.
-➡️ VA HACIA:  Lee/escribe en `db.json` y devuelve el dato a `book.service.ts`
+⚙️ QUÉ HACE:  Usa `pool.query(...)` para buscar, crear, modificar o borrar el
+              libro en PostgreSQL, y devuelve el resultado hacia arriba.
+➡️ VA HACIA:  Lee/escribe en PostgreSQL y devuelve el dato a `book.service.ts`
               (que lo sube a `book.controller.ts` -> y de ahí al navegador).
 
 🗺️ MAPA DEL FLUJO:
-   [1. server.ts] ➔ [2. app.ts] ➔ [3. book.routes.ts] ➔ [4. book.controller.ts] ➔ [5. book.service.ts] ➔ ⭐[6. book.repository.ts] ➔ (db.json)
+   [1. server.ts] ➔ [2. app.ts] ➔ [3. book.routes.ts] ➔ [4. book.controller.ts] ➔ [5. book.service.ts] ➔ ⭐[6. book.repository.ts] ➔ (PostgreSQL)
 ================================================================================
 */
-
-import fs from "fs";
+import { pool } from "../../database/pool.js";
 import { Book, CreateBookInput, UpdateBookInput } from "./book.types.js";
-const DB_PATH = "./db.json";
 
-const readData = (): { books: Book[] } => {
-    const data = fs.readFileSync(DB_PATH, "utf-8");
-    return JSON.parse(data);
+export const findAll = async (): Promise<Book[]> => {
+  const result = await pool.query<Book>(
+    "SELECT id, name, author, year FROM books ORDER BY id ASC"
+  );
+  return result.rows;
 };
 
-const writeData = (data: { books: Book[] }): void => {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+// 2. Buscar un libro por su ID
+export const findById = async (id: number): Promise<Book | undefined> => {
+  const result = await pool.query<Book>(
+    "SELECT id, name, author, year FROM books WHERE id = $1", [id] );
+  return result.rows[0];
 };
 
-export const findAll = (): Book[] => {
-    const data = readData();
-    return data.books;
+// 3. Crear un libro nuevo en PostgreSQL
+export const create = async (input: CreateBookInput): Promise<Book> => {
+  const result = await pool.query<Book>(
+    "INSERT INTO books (name, author, year) VALUES ($1, $2, $3) RETURNING id, name, author, year",
+    [input.name, input.author, input.year]
+  );
+  return result.rows[0];
 };
 
-export const findById = (id: number): Book | undefined => {
-    const data = readData();
-    return data.books.find((book) => book.id === id);
+
+// 4. Actualizar un libro por su ID
+
+export const update = async (
+  id: number,
+  input: UpdateBookInput
+): Promise<Book | null> => {
+  const result = await pool.query<Book>(
+    `UPDATE books
+     SET name = COALESCE($1, name),
+         author = COALESCE($2, author),
+         year = COALESCE($3, year)
+     WHERE id = $4
+     RETURNING id, name, author, year`,
+    [input.name ?? null, input.author ?? null, input.year ?? null, id]
+  );
+  return result.rows[0] ?? null;
 };
 
-export const create = (input: CreateBookInput): Book => {
-    const data = readData();
-    const maxId = data.books.reduce((max, b) => (b.id > max ? b.id : max), 0);
-
-    const newBook: Book = {
-        id: maxId + 1,
-        name: input.name,
-        author: input.author,
-        year: input.year,
-    };
-    data.books.push(newBook);
-    writeData(data);
-    return newBook;
-};
-
-export const update = (id: number, input: UpdateBookInput): Book | null => {
-    const data = readData();
-    const index = data.books.findIndex((book) => book.id === id);
-
-    if (index === -1) {
-        return null;
-    }
-    data.books[index] = {
-        ...data.books[index],
-        ...input,
-    };
-
-    writeData(data);
-    return data.books[index];
-};
-
-export const remove = (id: number): boolean => {
-    const data = readData();
-    const index = data.books.findIndex((book) => book.id === id);
-    if (index === -1) {
-        return false; // No existía
-    }
-    data.books.splice(index, 1);
-    writeData(data);
-    return true;
+// 5. Eliminar un libro por su ID
+export const remove = async (id: number): Promise<boolean> => {
+  const result = await pool.query("DELETE FROM books WHERE id = $1", [id]);
+  return (result.rowCount ?? 0) > 0;
 };

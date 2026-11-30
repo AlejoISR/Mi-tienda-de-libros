@@ -3,7 +3,7 @@
 📍 PASO 5 DE 6: book.service.ts (El Cocinero / Reglas de Negocio)
 --------------------------------------------------------------------------------
 📝 Tu nota: Contiene las reglas de negocio y limpia los datos (por ejemplo con .trim())
-            antes de mandarlos a guardar. No usa `req`/`res` ni toca `db.json` directo.
+            antes de mandarlos a guardar. No usa `req`/`res` ni toca PostgreSQL directo.
 
 ⬅️ VIENE DE:  Paso 4 -> `src/modules/books/book.controller.ts`
 ⚙️ QUÉ HACE:  Recibe los datos limpios del controlador, aplica las normas de la
@@ -19,36 +19,39 @@ import * as bookRepository from "./book.repository.js";
 import { Book, CreateBookInput, UpdateBookInput } from "./book.types.js";
 
 // 1. Obtener todos los libros
-export const getAllBooks = (): Book[] => {
-  return bookRepository.findAll();
+export const getAllBooks = async (): Promise<Book[]> => {
+  return await bookRepository.findAll();
 };
 
 // 2. Obtener un libro por su ID
-export const getBookById = (id: number): Book | undefined => {
-  return bookRepository.findById(id);
+export const getBookById = async (id: number): Promise<Book | undefined> => {
+  return await bookRepository.findById(id);
 };
 
 // 3. Crear un libro nuevo (limpiando espacios en blanco)
-export const createBook = (input: CreateBookInput): Book => {
+export const createBook = async (input: CreateBookInput): Promise<Book> => {
   const cleanInput: CreateBookInput = {
     name: input.name.trim(),
     author: input.author.trim(),
     year: input.year,
   };
-  return bookRepository.create(cleanInput);
+  return await bookRepository.create(cleanInput);
 };
 
 // 4. Actualizar un libro existente
-export const updateBook = (id: number, input: UpdateBookInput): Book | null => {
+export const updateBook = async (
+  id: number,
+  input: UpdateBookInput
+): Promise<Book | null> => {
   const cleanInput: UpdateBookInput = {
     ...input,
     ...(input.name ? { name: input.name.trim() } : {}),
     ...(input.author ? { author: input.author.trim() } : {}),
   };
-  return bookRepository.update(id, cleanInput);
+  return await bookRepository.update(id, cleanInput);
 };
 
 // 5. Borrar un libro
-export const deleteBook = (id: number): boolean => {
-  return bookRepository.remove(id);
+export const deleteBook = async (id: number): Promise<boolean> => {
+  return await bookRepository.remove(id);
 };

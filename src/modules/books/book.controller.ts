@@ -22,15 +22,15 @@ import { Request, Response } from "express";
 import * as bookService from "./book.service.js";
 
 ////// 1 Muestra todos los libros
-export const getBooks = (req: Request, res: Response) => {
-  const books = bookService.getAllBooks();
+export const getBooks = async (req: Request, res: Response) => {
+  const books = await bookService.getAllBooks();
   res.json(books);
 };
 
 ///////// 2 Busca un libro por su ID
-export const getBookById = (req: Request, res: Response) => {
+export const getBookById = async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string);
-  const book = bookService.getBookById(id);
+  const book = await bookService.getBookById(id);
 
   if (!book) {
     return res.status(404).json({ error: "Libro no encontrado" });
@@ -39,25 +39,25 @@ export const getBookById = (req: Request, res: Response) => {
 };
 
 ////////// 3 Crea un nuevo libro
-export const createBook = (req: Request, res: Response) => {
+export const createBook = async (req: Request, res: Response) => {
   const body = req.body;
   const name = body.name || body.title;
   const author = body.author;
   const year = parseInt(body.year);
 
-  const newBook = bookService.createBook({ name, author, year });
+  const newBook = await bookService.createBook({ name, author, year });
   res.status(201).json(newBook);
 };
 
 /////// 4 Actualiza un libro
-export const updateBook = (req: Request, res: Response) => {
+export const updateBook = async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string);
   const body = req.body;
   const name = body.name || body.title;
   const author = body.author;
   const year = body.year !== undefined ? parseInt(body.year) : undefined;
 
-  const updatedBook = bookService.updateBook(id, { name, author, year });
+  const updatedBook = await bookService.updateBook(id, { name, author, year });
 
   if (!updatedBook) {
     return res.status(404).json({ error: "Libro no encontrado" });
@@ -66,9 +66,9 @@ export const updateBook = (req: Request, res: Response) => {
 };
 
 ////// 5 Borra un libro por su ID
-export const deleteBook = (req: Request, res: Response) => {
+export const deleteBook = async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string);
-  const deleted = bookService.deleteBook(id);
+  const deleted = await bookService.deleteBook(id);
 
   if (!deleted) {
     return res.status(404).json({ error: "Libro no encontrado" });

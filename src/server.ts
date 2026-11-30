@@ -14,11 +14,14 @@
 ================================================================================
 */
 
-import app from "./app.js"
+import app from "./app.js";
 import { env } from "./common/config/env.js";
+import { initDatabase } from "./database/migrations/001_create_books_table.js";
 
 const PORT = env.PORT;
 
-app.listen(PORT, () =>{
-  console.log(`Servidor escuchando en http://localhost:${PORT}`);
+initDatabase().then(() => {
+  app.listen(PORT, () => {
+    console.log(`[Server] Servidor escuchando en http://localhost:${PORT}`);
+  });
 });
