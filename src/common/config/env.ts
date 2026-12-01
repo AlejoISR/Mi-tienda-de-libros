@@ -27,4 +27,6 @@ export const env = {
   DB_USER: process.env.DB_USER || "postgres",
   DB_PASSWORD: process.env.DB_PASSWORD || "postgres",
   DB_NAME: process.env.DB_NAME || "aprendizaje_db",
+  JWT_SECRET: process.env.JWT_SECRET || "clave_secreta_fallback_desarrollo",
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "15m",
 };
