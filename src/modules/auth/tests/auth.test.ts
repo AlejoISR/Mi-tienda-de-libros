@@ -3,8 +3,8 @@
 🧪 TESTS DE INTEGRACIÓN: auth.test.ts (Inspector del Módulo Auth)
 --------------------------------------------------------------------------------
 📝 Tu nota: Comprueba registro con contraseña hasheada en PostgreSQL, login con
-            JWT, y que el middleware rechace peticiones sin token, con token
-            inválido o con token caducado (401 Unauthorized).
+            JWT, rechazo `401` (sin token / falso / caducado), Rate Limiter `429`
+            (5 fallos -> bloqueo 2 min) y control de roles `403` (`user` vs `admin`).
 ================================================================================
 */
 
@@ -150,5 +150,22 @@ describe("Módulo de Autenticación (Auth + JWT)", () => {
 
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.body.error).toContain("Demasiados intentos fallidos");
+  });
+
+  // 10- Test Permisos 403: Un usuario normal ('user') NO puede editar ni borrar libros
+  it("PUT y DELETE /books/:id deben devolver 403 si el token es de un usuario normal", async () => {
+    const putRes = await request(app)
+      .put("/books/1")
+      .set("Authorization", `Bearer ${validToken}`)
+      .send({ year: 2026 });
+
+    expect(putRes.status).toBe(403);
+    expect(putRes.body.error).toContain("administrador");
+
+    const deleteRes = await request(app)
+      .delete("/books/1")
+      .set("Authorization", `Bearer ${validToken}`);
+
+    expect(deleteRes.status).toBe(403);
   });
 });

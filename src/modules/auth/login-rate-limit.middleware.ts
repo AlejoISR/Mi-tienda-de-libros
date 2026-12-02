@@ -34,7 +34,6 @@ export const loginRateLimiter = (req: Request, res: Response, next: NextFunction
 
   const record = loginAttempts.get(key);
 
-  // 1. Si está bloqueado y aún no pasaron los 2 minutos -> 429 Too Many Requests
   if (record && record.blockedUntil > now) {
     const secondsLeft = Math.ceil((record.blockedUntil - now) / 1000);
     return res.status(429).json({
@@ -42,15 +41,13 @@ export const loginRateLimiter = (req: Request, res: Response, next: NextFunction
     });
   }
 
-  // Si ya pasó el tiempo de bloqueo, reiniciamos el registro
   if (record && record.blockedUntil !== 0 && record.blockedUntil <= now) {
     loginAttempts.delete(key);
   }
 
-  // 2. Observamos la respuesta cuando termine el controlador `login`
+  // Cuenta intentos fallidos (401) al finalizar la respuesta y limpia si el login tiene éxito (200)
   res.on("finish", () => {
     if (res.statusCode === 200) {
-      // Login exitoso: borramos cualquier fallo previo
       loginAttempts.delete(key);
       return;
     }

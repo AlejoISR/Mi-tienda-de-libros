@@ -18,13 +18,13 @@
 import app from "./app.js";
 import { env } from "./common/config/env.js";
 import { initDatabase } from "./database/migrations/001_create_books_table.js";
-import { initUsersTable } from "./database/migrations/002_create_users_table.js";
+//import { initUsersTable } from "./database/migrations/002_create_users_table.js";
 
 const PORT = env.PORT;
 
 const startServer = async (): Promise<void> => {
   await initDatabase();
-  await initUsersTable();
+ // await initUsersTable();
 
   app.listen(PORT, () => {
     console.log(`[Server] Servidor escuchando en http://localhost:${PORT}`);

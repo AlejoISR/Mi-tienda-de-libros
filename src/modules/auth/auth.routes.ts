@@ -1,6 +1,6 @@
 /*
 ================================================================================
-📍 PASO 3 DE 6 (MÓDULO AUTH): auth.routes.ts (Mapa de URLs de Autenticación)
+📍 PASO 3 DE 5 (MÓDULO AUTH): auth.routes.ts (Mapa de URLs de Autenticación)
 --------------------------------------------------------------------------------
 📝 Tu nota: Define las únicas rutas públicas de la API: registro y login.
             No llevan `authMiddleware` porque aquí es donde el usuario consigue
@@ -11,7 +11,7 @@
 ➡️ VA HACIA:  Paso 4 -> `src/modules/auth/auth.controller.ts`
 
 🗺️ MAPA DEL FLUJO (AUTH):
-   [1. server] ➔ [2. app] ➔ ⭐[3. auth.routes] ➔ [4. auth.controller] ➔ [5. auth.service] ➔ [6. auth.repository]
+   [1. server] ➔ [2. app] ➔ ⭐[3. auth.routes] ➔ [4. auth.controller] ➔ [5. auth.repository]
 ================================================================================
 */
 
@@ -22,6 +22,6 @@ import { loginRateLimiter } from "./login-rate-limit.middleware.js";
 const router = Router();
 
 router.post("/auth/register", register);
-router.post("/auth/login", loginRateLimiter, login); // 1º Rate Limiter (5 intentos / 2 min), 2º Camarero
+router.post("/auth/login", loginRateLimiter, login);
 
 export default router;

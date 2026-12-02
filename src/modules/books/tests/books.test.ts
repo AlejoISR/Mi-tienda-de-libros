@@ -7,8 +7,8 @@
             PostgreSQL usando un JWT válido, sin levantar el puerto 3001.
 
 ⬅️ USA:       `src/app.ts` (Express), migraciones (`books` y `users`) y `pool`.
-⚙️ QUÉ HACE:  Se autentica en `beforeAll` para conseguir un JWT y lanza las 9
-              peticiones simuladas con Supertest + Vitest.
+⚙️ QUÉ HACE:  Obtiene un JWT de `user` (para `GET`/`POST`) y un JWT de `admin`
+              (para `PUT`/`DELETE`) en `beforeAll` y lanza los 9 tests con Supertest.
 ================================================================================
 */
 
@@ -24,20 +24,28 @@ const TEST_USER = {
   password: "password123",
 };
 
-describe("API de Libros", () => {
-  let authToken: string;
+const ADMIN_USER = {
+  email: "admin@libreria.com",
+  password: "Admin1234",
+};
 
-  // Preparación: asegura tablas, crea usuario de prueba y obtiene su token JWT
+describe("API de Libros", () => {
+  let userToken: string;
+  let adminToken: string;
+
+  // Preparación: asegura tablas, obtiene token de usuario normal (GET/POST) y de admin (PUT/DELETE)
   beforeAll(async () => {
     await initDatabase();
     await initUsersTable();
 
-    // Limpiamos si quedó de una ejecución anterior
     await pool.query("DELETE FROM users WHERE email = $1", [TEST_USER.email]);
 
     await request(app).post("/auth/register").send(TEST_USER);
-    const loginRes = await request(app).post("/auth/login").send(TEST_USER);
-    authToken = loginRes.body.token;
+    const userLogin = await request(app).post("/auth/login").send(TEST_USER);
+    userToken = userLogin.body.token;
+
+    const adminLogin = await request(app).post("/auth/login").send(ADMIN_USER);
+    adminToken = adminLogin.body.token;
   });
 
   // Limpieza: borra el usuario de prueba y cierra la conexión con PostgreSQL
@@ -46,11 +54,11 @@ describe("API de Libros", () => {
     await pool.end();
   });
 
-  // 1- Test: Busca todos los libros (GET /books -> 200)
+  // 1- Test: Busca todos los libros con usuario normal (GET /books -> 200)
   it("GET /books debe devolver 200 y una lista de libros", async () => {
     const res = await request(app)
       .get("/books")
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${userToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
@@ -59,11 +67,11 @@ describe("API de Libros", () => {
 
   let createdBookId: number;
 
-  // 2- Test: Crea un libro nuevo y limpia espacios en blanco (POST /books -> 201)
+  // 2- Test: Crea un libro nuevo con usuario normal y limpia espacios (POST /books -> 201)
   it("POST /books debe crear un libro (201) y limpiar espacios", async () => {
     const res = await request(app)
       .post("/books")
-      .set("Authorization", `Bearer ${authToken}`)
+      .set("Authorization", `Bearer ${userToken}`)
       .send({
         name: "  Libro de Prueba  ",
         author: "  Autor Test  ",
@@ -83,18 +91,18 @@ describe("API de Libros", () => {
   it("GET /books/:id debe devolver el libro creado (200)", async () => {
     const res = await request(app)
       .get(`/books/${createdBookId}`)
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${userToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(createdBookId);
     expect(res.body.name).toBe("Libro de Prueba");
   });
 
-  // 4- Test: Actualiza parcialmente un libro manteniendo los demás campos (PUT /books/:id -> 200)
-  it("PUT /books/:id debe actualizar solo el año y mantener el resto (200)", async () => {
+  // 4- Test: Actualiza parcialmente un libro como ADMIN (PUT /books/:id -> 200)
+  it("PUT /books/:id debe actualizar solo el año siendo admin (200)", async () => {
     const res = await request(app)
       .put(`/books/${createdBookId}`)
-      .set("Authorization", `Bearer ${authToken}`)
+      .set("Authorization", `Bearer ${adminToken}`)
       .send({ year: 2026 });
 
     expect(res.status).toBe(200);
@@ -102,11 +110,11 @@ describe("API de Libros", () => {
     expect(res.body.name).toBe("Libro de Prueba");
   });
 
-  // 5- Test: Borra el libro de prueba para dejar la base de datos limpia (DELETE /books/:id -> 200)
-  it("DELETE /books/:id debe borrar el libro de prueba (200)", async () => {
+  // 5- Test: Borra el libro de prueba como ADMIN (DELETE /books/:id -> 200)
+  it("DELETE /books/:id debe borrar el libro de prueba siendo admin (200)", async () => {
     const res = await request(app)
       .delete(`/books/${createdBookId}`)
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${adminToken}`);
 
     expect(res.status).toBe(200);
   });
@@ -115,7 +123,7 @@ describe("API de Libros", () => {
   it("GET /books/abc debe devolver 400 si el ID no es un número", async () => {
     const res = await request(app)
       .get("/books/abc")
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${userToken}`);
 
     expect(res.status).toBe(400);
     expect(res.body.error).toBeDefined();
@@ -125,7 +133,7 @@ describe("API de Libros", () => {
   it("GET /books/999999 debe devolver 404 si el libro no existe", async () => {
     const res = await request(app)
       .get("/books/999999")
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${userToken}`);
 
     expect(res.status).toBe(404);
     expect(res.body.error).toBeDefined();
@@ -135,7 +143,7 @@ describe("API de Libros", () => {
   it("POST /books debe devolver 400 si faltan campos obligatorios", async () => {
     const res = await request(app)
       .post("/books")
-      .set("Authorization", `Bearer ${authToken}`)
+      .set("Authorization", `Bearer ${userToken}`)
       .send({
         name: "",
         author: "Autor sin título",
@@ -145,11 +153,11 @@ describe("API de Libros", () => {
     expect(res.body.error).toBeDefined();
   });
 
-  // 9- Test Error 404: Devuelve no encontrado al intentar borrar un ID inexistente (DELETE /books/999999 -> 404)
+  // 9- Test Error 404: Devuelve no encontrado al intentar borrar un ID inexistente como admin (DELETE /books/999999 -> 404)
   it("DELETE /books/999999 debe devolver 404 si el libro no existe", async () => {
     const res = await request(app)
       .delete("/books/999999")
-      .set("Authorization", `Bearer ${authToken}`);
+      .set("Authorization", `Bearer ${adminToken}`);
 
     expect(res.status).toBe(404);
     expect(res.body.error).toBeDefined();
