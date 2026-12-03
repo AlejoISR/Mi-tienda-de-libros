@@ -24,7 +24,6 @@ import { JwtPayload, UserRole } from "./auth.types.js";
 export interface AuthRequest extends Request {
   user?: JwtPayload;
 }
-
 export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
