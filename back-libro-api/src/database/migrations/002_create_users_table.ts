@@ -3,12 +3,16 @@
 🏗️ MIGRACIÓN DE BASE DE DATOS: 002_create_users_table.ts (Tabla de Usuarios)
 --------------------------------------------------------------------------------
 📝 Tu nota: Crea la tabla `users` en PostgreSQL con `email`, `password_hash`
-            (nunca texto plano) y `role` ('user' por defecto o 'admin'), e inserta
-            el usuario administrador inicial (`admin@libreria.com`).
+            (nunca texto plano), `role` ('user' por defecto o 'admin') y
+            `google_id`, e inserta el usuario administrador inicial.
 
 ⬅️ VIENE DE:  `src/server.ts` (al arrancar) usando `src/database/pool.ts`.
-⚙️ QUÉ HACE:  1. Ejecuta `CREATE TABLE IF NOT EXISTS users (...)` + `ALTER TABLE` para `role`.
-              2. Crea el usuario `admin` inicial con `ON CONFLICT (email) DO NOTHING`.
+⚙️ QUÉ HACE:  1. `CREATE TABLE IF NOT EXISTS users (...)`.
+              2. `ALTER TABLE` para asegurar la columna `role`.
+              3. `password_hash` pasa a admitir `NULL` (usuarios solo de Google).
+              4. Añade `google_id VARCHAR(255) UNIQUE` (varios `NULL` permitidos,
+                 pero una cuenta de Google nunca en dos usuarios).
+              5. Crea el usuario `admin` inicial si no existe.
 ➡️ VA HACIA:  Deja lista la tabla para `src/modules/auth/auth.repository.ts`.
 ================================================================================
 */
@@ -28,13 +32,26 @@ export const initUsersTable = async (): Promise<void> => {
     );
   `);
 
+  // 2. Asegura la columna `role` en tablas creadas antes de añadir los roles
   await pool.query(`
     ALTER TABLE users
     ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'user';
   `);
 
+  // 3. Permite password_hash nulo (los usuarios que entran con Google no tienen contraseña)
+  await pool.query(`
+    ALTER TABLE users
+    ALTER COLUMN password_hash DROP NOT NULL;
+  `);
 
-  // 3. Crea un usuario administrador inicial si todavía no existe
+  // 4. Guarda el identificador único de Google (`sub`) para vincular la cuenta
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS google_id VARCHAR(255) UNIQUE;
+  `);
+
+
+  // 5. Crea un usuario administrador inicial si todavía no existe
 
 const adminEmail = "admin@libreria.com";
 const existingAdmin = await pool.query("SELECT id FROM users WHERE email = $1", [adminEmail]);
