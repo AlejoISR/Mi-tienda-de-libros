@@ -27,7 +27,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../../common/config/env.js";
 import * as authRepository from "./auth.repository.js";
 import { verifyGoogleToken } from "./google.service.js";
-import { JwtPayload, RefreshTokenPayload } from "./auth.types.js";
+import { JwtPayload, PublicUser, RefreshTokenPayload } from "./auth.types.js";
 
 
 const SALT_ROUNDS = 10;
@@ -39,6 +39,38 @@ const REFRESH_COOKIE_OPTIONS = {
   sameSite: "lax" as const,        // Protege contra ataques CSRF básicos
   secure: false,                   // En local usamos HTTP; en producción con HTTPS sería true
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días en milisegundos
+};
+
+// Helper reutilizado por `login` y `googleLogin`: firma los 2 JWT, guarda la cookie y responde
+const sendAuthTokens = (res: Response, user: PublicUser) => {
+  const payload: JwtPayload = {
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+  };
+
+  const token = jwt.sign(payload, env.JWT_SECRET, {
+    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+  });
+
+  const refreshPayload: RefreshTokenPayload = {
+    userId: user.id,
+  };
+
+  const refreshToken = jwt.sign(refreshPayload, env.JWT_REFRESH_SECRET, {
+    expiresIn: env.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+  });
+
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, REFRESH_COOKIE_OPTIONS);
+
+  res.status(200).json({
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    },
+  });
 };
 
 export const register = async (req: Request, res: Response, next: NextFunction) => {
@@ -95,36 +127,8 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       return res.status(401).json({ error: "Email o contraseña incorrectos" });
     }
 
-    // Firma el JWT con expiración corta (configurada en .env)
-    const payload: JwtPayload = {
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-    const token = jwt.sign(payload, env.JWT_SECRET, {
-      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
-    });
-
-    // Firma el JWT largo (Refresh Token) con su propia clave secreta y solo el userId
-    const refreshPayload: RefreshTokenPayload = {
-      userId: user.id,
-    };
-
-    const refreshToken = jwt.sign(refreshPayload, env.JWT_REFRESH_SECRET, {
-      expiresIn: env.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions["expiresIn"],
-    });
-
-    res.cookie(REFRESH_COOKIE_NAME, refreshToken, REFRESH_COOKIE_OPTIONS);
-
-    res.status(200).json({
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      },
-    });
+    // Emite Access Token (15m en JSON) + Refresh Token (7d en cookie httpOnly)
+    sendAuthTokens(res, user);
   } catch (error) {
     next(error);
   }
@@ -216,34 +220,7 @@ export const googleLogin = async (req: Request, res: Response) => {
     // Caso C: ya estaba vinculado -> no cambiamos nada
 
     // 3. Emitimos TUS MISMOS 2 JWT (Access 15m en JSON + Refresh 7d en cookie httpOnly)
-    const payload: JwtPayload = {
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-    const token = jwt.sign(payload, env.JWT_SECRET, {
-      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
-    });
-
-    const refreshPayload: RefreshTokenPayload = {
-      userId: user.id,
-    };
-
-    const refreshToken = jwt.sign(refreshPayload, env.JWT_REFRESH_SECRET, {
-      expiresIn: env.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions["expiresIn"],
-    });
-
-    res.cookie(REFRESH_COOKIE_NAME, refreshToken, REFRESH_COOKIE_OPTIONS);
-
-    res.status(200).json({
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      },
-    });
+    sendAuthTokens(res, user);
   } catch (error) {
     console.error("[Error] googleLogin:", error);
     // Token falso, caducado, de otra app o email sin verificar -> 401
