@@ -27,9 +27,10 @@ import type { User } from "../../shared/types";
 interface AuthPageProps {
   // Función que App.tsx nos pasa para avisarle cuando el login funciona
   onLoginSuccess: (user: User) => void;
+  onBack?: () => void;
 }
 
-export function AuthPage({ onLoginSuccess }: AuthPageProps) {
+export function AuthPage({ onLoginSuccess, onBack }: AuthPageProps) {
   // Estados de la pantalla (al cambiar cualquiera, React repinta solo)
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -90,7 +91,16 @@ const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
   return (
     <div className="auth-wrapper">
       <div className="card auth-card">
-        <h1>Librería Alejandro</h1>
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#173a32]/70 underline underline-offset-4 hover:text-[#173a32]"
+          >
+            ← Volver a la tienda
+          </button>
+        )}
+        <h1>La Buena Página</h1>
         <p className="subtitle">
           {mode === "login"
             ? "Inicia sesión para gestionar tus libros"
