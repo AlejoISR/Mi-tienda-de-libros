@@ -28,13 +28,13 @@ export interface Book {
     id: number;
     name: string;
     author: string;
-    year: number;
+    year?: number;
 }
 
 export interface BookInput {
     name: string;
     author: string;
-    year: number;
+    year?: number;
 }
 
 
