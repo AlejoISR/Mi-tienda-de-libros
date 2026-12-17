@@ -8,6 +8,9 @@
 
 ⬅️ VIENE DE:  `features/books/BooksPage.tsx` (controlado por el estado `showIntro`).
 ⚙️ QUÉ HACE:  Incrementa `progress` cada 120ms y limpia el intervalo al desmontarse.
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [App.tsx] ➔ [BooksPage.tsx] ➔ ⭐[LoadingScreen.tsx]
 ================================================================================
 */
 

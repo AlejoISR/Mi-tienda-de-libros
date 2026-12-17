@@ -7,6 +7,9 @@
             `BooksPage.tsx` limpio y centrado en la lógica del catálogo.
 
 ⬅️ VIENE DE:  `features/books/BooksPage.tsx`
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [App.tsx] ➔ [BooksPage.tsx] ➔ ⭐[Footer.tsx]
 ================================================================================
 */
 

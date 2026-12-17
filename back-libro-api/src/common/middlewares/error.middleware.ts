@@ -8,6 +8,9 @@
 ⬅️ VIENE DE:  `src/app.ts` (registrado al final de todas las rutas).
 ⚙️ QUÉ HACE:  Registra el error en la consola del servidor y devuelve un JSON
               genérico con código HTTP 500 al cliente.
+
+🗺️ MAPA DEL FLUJO (ERRORES):
+   [Cualquier ruta / controller con next(error)] ➔ [app.ts] ➔ ⭐[error.middleware.ts] ➔ (HTTP 500)
 ================================================================================
 */
 

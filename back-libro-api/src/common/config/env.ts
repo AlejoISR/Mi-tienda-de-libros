@@ -13,6 +13,9 @@
               - Google: `GOOGLE_CLIENT_ID` (para verificar los tokens de Google).
 ➡️ VA HACIA:  `server.ts` (PORT), `pool.ts` (PostgreSQL), `auth.controller.ts` y
               `auth.middleware.ts` (claves JWT) y `google.service.ts` (Client ID).
+
+🗺️ MAPA DEL FLUJO (CONFIG):
+   [.env] ➔ ⭐[env.ts] ➔ [server.ts / pool.ts / auth.controller / auth.middleware / google.service]
 ================================================================================
 */
 

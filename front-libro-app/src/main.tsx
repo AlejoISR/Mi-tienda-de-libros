@@ -11,7 +11,10 @@
                  `VITE_GOOGLE_CLIENT_ID` del `.env`, para que el botón
                  `<GoogleLogin>` de `AuthPage.tsx` sepa a qué app pertenece.
               3. `StrictMode` ayuda a detectar errores en desarrollo.
-➡️ VA HACIA:  `App.tsx` ➔ `AuthPage.tsx` (si no hay sesión) o la librería.
+➡️ VA HACIA:  `App.tsx` ➔ `BooksPage.tsx` (tienda) o `AuthPage.tsx` (login).
+
+🗺️ MAPA DEL FLUJO (FRONT):
+   [index.html] ➔ ⭐[main.tsx] ➔ [App.tsx] ➔ [BooksPage.tsx / AuthPage.tsx]
 ================================================================================
 */
 

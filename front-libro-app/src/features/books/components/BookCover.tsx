@@ -9,6 +9,9 @@
 ⬅️ USADO POR: `BooksPage.tsx` (catálogo) y `CartDrawer.tsx` (`getBookStyle`).
 ⚙️ QUÉ HACE:  `getBookStyle(id)` asigna siempre el mismo color/acento según `id % 4`
               y `<BookCover />` renderiza la tapa dura con lomo y tipografía serif.
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [BooksPage.tsx] ➔ ⭐[BookCover.tsx] (también usado en [CartDrawer.tsx])
 ================================================================================
 */
 

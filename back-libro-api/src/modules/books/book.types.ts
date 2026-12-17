@@ -7,6 +7,9 @@
 
 🔗 QUIÉN LO USA: Lo importan `book.service.ts` y `book.repository.ts` para que
                  TypeScript vigile que un libro siempre tenga `id`, `name`, `author` y `year`.
+
+🗺️ MAPA DEL FLUJO (TIPOS BOOKS):
+   ⭐[book.types.ts] ➔ [book.service.ts / book.repository.ts]
 ================================================================================
 */
 

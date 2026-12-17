@@ -6,8 +6,11 @@
             exactamente los datos que devuelve `back-libro-api` (`User`,
             `LoginResponse`, `Book`) para evitar errores de nombres o tipos.
 
-🔗 QUIÉN LO USA: Todos los módulos (`features/auth`, `features/books` y `app/`).
+🔗 QUIÉN LO USA: Todos los módulos (`features/auth`, `features/books` y `App.tsx`).
                  Recuerda la regla: `shared/` nunca importa nada de `features/`.
+
+🗺️ MAPA DEL FLUJO (TIPOS FRONT):
+   ⭐[shared/types/index.ts] ➔ [App.tsx / features/auth / features/books]
 ================================================================================
 */
 

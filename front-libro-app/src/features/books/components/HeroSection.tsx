@@ -8,6 +8,9 @@
 
 ⬅️ VIENE DE:  `features/books/BooksPage.tsx`
 ⚙️ QUÉ HACE:  Renderiza el bloque hero superior (`id="novedades"`).
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [App.tsx] ➔ [BooksPage.tsx] ➔ ⭐[HeroSection.tsx]
 ================================================================================
 */
 

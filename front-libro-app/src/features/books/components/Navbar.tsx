@@ -11,6 +11,9 @@
               3. Si hay `user`: muestra email, insignia `Admin` (si aplica) y botón `Logout`.
               4. Si NO hay `user`: muestra icono de usuario para abrir el Login (`onOpenLogin`).
               5. Botón de la bolsa con contador (`cartCount`) que abre `CartDrawer`.
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [App.tsx] ➔ [BooksPage.tsx] ➔ ⭐[Navbar.tsx] ➔ (búsqueda / login / logout / abrir bolsa)
 ================================================================================
 */
 

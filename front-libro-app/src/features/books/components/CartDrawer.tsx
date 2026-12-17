@@ -10,6 +10,9 @@
               2. Si la bolsa está vacía, muestra un estado vacío con botón a explorar.
               3. Al pulsar "Finalizar compra", llama a `onCheckout` (si no hay sesión,
                  `BooksPage` redirige al Login).
+
+🗺️ MAPA DEL FLUJO (TIENDA):
+   [Navbar.tsx] ➔ [BooksPage.tsx] ➔ ⭐[CartDrawer.tsx] ➔ (Checkout / Login)
 ================================================================================
 */
 

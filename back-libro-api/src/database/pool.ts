@@ -7,8 +7,11 @@
 
 ⬅️ VIENE DE:  Toma los datos de `src/common/config/env.ts` (host, puerto, usuario...).
 ⚙️ QUÉ HACE:  Crea el `pool` de PostgreSQL para poder lanzar consultas SQL.
-➡️ VA HACIA:  Lo usan `src/database/migrations/001_create_books_table.ts` y
-              `src/modules/books/book.repository.ts` para lanzar consultas SQL.
+➡️ VA HACIA:  Lo usan las migraciones (`001`, `002`) y los repositorios
+              (`book.repository.ts`, `auth.repository.ts`) para lanzar consultas SQL.
+
+🗺️ MAPA DEL FLUJO (BD):
+   [env.ts] ➔ ⭐[pool.ts] ➔ [migrations / auth.repository / book.repository] ➔ (PostgreSQL :5433)
 ================================================================================
 */
 

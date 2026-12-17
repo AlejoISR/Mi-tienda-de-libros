@@ -10,6 +10,9 @@
             `JwtPayload` = contenido del JWT corto; `RefreshTokenPayload` = del largo.
 
 ⬅️ USADO POR: `auth.repository.ts`, `auth.controller.ts` y `auth.middleware.ts`.
+
+🗺️ MAPA DEL FLUJO (TIPOS AUTH):
+   ⭐[auth.types.ts] ➔ [auth.middleware / auth.controller / auth.repository]
 ================================================================================
 */
 

@@ -11,6 +11,9 @@
               3. Si hay 0 libros, inserta los 5 libros iniciales.
 ➡️ VA HACIA:  Deja la tabla lista en PostgreSQL para que `book.repository.ts`
               pueda hacer consultas `SELECT`, `INSERT`, `UPDATE` y `DELETE`.
+
+🗺️ MAPA DEL FLUJO (ARRANQUE BD):
+   [server.ts] ➔ ⭐[001_create_books_table.ts] ➔ [pool.ts] ➔ (PostgreSQL: tabla `books`)
 ================================================================================
 */
 

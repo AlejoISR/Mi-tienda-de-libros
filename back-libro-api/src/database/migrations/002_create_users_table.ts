@@ -14,6 +14,9 @@
                  pero una cuenta de Google nunca en dos usuarios).
               5. Crea el usuario `admin` inicial si no existe.
 ➡️ VA HACIA:  Deja lista la tabla para `src/modules/auth/auth.repository.ts`.
+
+🗺️ MAPA DEL FLUJO (ARRANQUE BD):
+   [server.ts] ➔ ⭐[002_create_users_table.ts] ➔ [pool.ts] ➔ (PostgreSQL: tabla `users`)
 ================================================================================
 */
 

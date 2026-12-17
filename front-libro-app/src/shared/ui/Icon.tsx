@@ -7,6 +7,9 @@
 
 ⬅️ USADO POR: `Navbar.tsx`, `HeroSection.tsx`, `CartDrawer.tsx` y `BooksPage.tsx`.
 ⚙️ QUÉ HACE:  Recibe `name` y `size` y dibuja el `<svg>` correspondiente.
+
+🗺️ MAPA DEL FLUJO (UI COMPARTIDA):
+   ⭐[shared/ui/Icon.tsx] ➔ [Navbar / HeroSection / CartDrawer / Footer / BooksPage]
 ================================================================================
 */
 

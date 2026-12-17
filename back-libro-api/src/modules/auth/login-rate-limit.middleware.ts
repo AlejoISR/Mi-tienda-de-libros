@@ -11,6 +11,9 @@
                  - Si falla (`401`): suma 1 intento; al 5º fallo bloquea 2 minutos.
                  - Si entra bien (`200`): limpia el contador de fallos.
 ➡️ VA HACIA:  `src/modules/auth/auth.controller.ts` (`login`).
+
+🗺️ MAPA DEL FLUJO (LOGIN):
+   [app.ts] ➔ [auth.routes] ➔ ⭐[login-rate-limit] ➔ [auth.controller.login] ➔ [auth.repository]
 ================================================================================
 */
 

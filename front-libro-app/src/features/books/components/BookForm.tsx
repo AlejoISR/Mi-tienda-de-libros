@@ -7,6 +7,9 @@
 
 ⬅️ VIENE DE:  `features/books/BooksPage.tsx`
 ⚙️ QUÉ HACE:  Captura título, autor y año opcional, y delega el guardado a `onSubmit`.
+
+🗺️ MAPA DEL FLUJO (CRUD):
+   ⭐[BookForm.tsx] ➔ [BooksPage.tsx] ➔ [books.service.ts] ➔ [request.ts] ➔ (POST/PUT /books)
 ================================================================================
 */
 
